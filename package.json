@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "description": "A private, cute mobile-first space for love letters",
-  "main": "server.js",
+  "main": "lib/server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node lib/server.js"
   },
   "dependencies": {
-    "pg": "^8.23.1"
+    "pg": "^8.20.0"
   }
 }

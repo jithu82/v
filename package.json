@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "A private, cute mobile-first space for love letters",
+  "main": "api/index.js",
   "scripts": {
     "start": "node lib/server.js"
   },

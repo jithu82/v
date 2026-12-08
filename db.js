@@ -1,7 +1,16 @@
 const { Pool } = require('pg');
 
+const connectionString =
+  process.env.DATABASE_URL ||
+  process.env.POSTGRES_URL ||
+  'postgresql://postgres@localhost:5432/our_letters';
+
+const isLocal =
+  connectionString.includes('localhost') || connectionString.includes('127.0.0.1');
+
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL || 'postgresql://postgres@localhost:5432/our_letters'
+  connectionString,
+  ssl: isLocal ? false : { rejectUnauthorized: false }
 });
 
 const SEED_LETTERS = [
@@ -137,4 +146,16 @@ async function initDb() {
   }
 }
 
-module.exports = { pool, initDb };
+let initPromise = null;
+
+function ensureDb() {
+  if (!initPromise) {
+    initPromise = initDb().catch((err) => {
+      initPromise = null;
+      throw err;
+    });
+  }
+  return initPromise;
+}
+
+module.exports = { pool, initDb, ensureDb };

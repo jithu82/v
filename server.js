@@ -2,7 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { pool, initDb } = require('./db');
+const { pool, initDb, ensureDb } = require('./db');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -142,7 +142,7 @@ function mapLetterRow(row) {
   };
 }
 
-const server = http.createServer(async (req, res) => {
+async function handleRequest(req, res) {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const pathname = url.pathname;
 
@@ -150,7 +150,18 @@ const server = http.createServer(async (req, res) => {
     return serveStatic(req, res, pathname);
   }
 
+  const isHttps = req.headers['x-forwarded-proto'] === 'https' || Boolean(process.env.VERCEL);
+  const secureAttr = isHttps ? '; Secure' : '';
+
   try {
+    if (process.env.VERCEL && !process.env.DATABASE_URL && !process.env.POSTGRES_URL) {
+      return sendJson(res, 500, {
+        error: 'Database not configured. Add DATABASE_URL in Vercel Environment Variables.'
+      });
+    }
+
+    await ensureDb();
+
     if (req.method === 'POST' && pathname === '/api/login') {
       const body = await readBody(req);
       const pw = typeof body.password === 'string' ? body.password.trim() : '';
@@ -163,7 +174,7 @@ const server = http.createServer(async (req, res) => {
         res,
         200,
         { role },
-        { 'Set-Cookie': `love_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=2592000` }
+        { 'Set-Cookie': `love_session=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax${secureAttr}; Max-Age=2592000` }
       );
     }
 
@@ -172,7 +183,7 @@ const server = http.createServer(async (req, res) => {
         res,
         200,
         { ok: true },
-        { 'Set-Cookie': 'love_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0' }
+        { 'Set-Cookie': `love_session=; Path=/; HttpOnly; SameSite=Lax${secureAttr}; Max-Age=0` }
       );
     }
 
@@ -408,15 +419,20 @@ const server = http.createServer(async (req, res) => {
   } catch (err) {
     return sendJson(res, 400, { error: err.message || 'Bad request' });
   }
-});
+}
 
-initDb()
-  .then(() => {
-    server.listen(PORT, () => {
-      console.log(`Our Little Letters running at http://localhost:${PORT} (PostgreSQL connected)`);
+if (require.main === module) {
+  const server = http.createServer(handleRequest);
+  initDb()
+    .then(() => {
+      server.listen(PORT, () => {
+        console.log(`Our Little Letters running at http://localhost:${PORT} (PostgreSQL connected)`);
+      });
+    })
+    .catch((err) => {
+      console.error('Failed to initialize PostgreSQL:', err);
+      process.exit(1);
     });
-  })
-  .catch((err) => {
-    console.error('Failed to initialize PostgreSQL:', err);
-    process.exit(1);
-  });
+}
+
+module.exports = { handleRequest };

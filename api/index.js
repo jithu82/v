@@ -1,7 +1,6 @@
-const { handleRequest } = require('../lib/server');
-
 module.exports = async (req, res) => {
   try {
+    const { handleRequest } = require('../lib/server');
     await handleRequest(req, res);
   } catch (err) {
     console.error('Vercel handler error:', err);

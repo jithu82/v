@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5e6d3" />
+  <title>For You ♡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="desktop-backdrop" aria-hidden="true"></div>
+  <div class="app-shell">
+    <div id="bg-layer" class="bg-layer" aria-hidden="true"></div>
+    <div id="bg-scrim" class="bg-scrim" aria-hidden="true"></div>
+
+  <!-- Password Gate -->
+  <main id="gate-screen" class="screen gate-screen hidden">
+    <div class="gate-card">
+      <div class="ribbon-seal" aria-hidden="true">🎀</div>
+      <h1 class="gate-title">psst...</h1>
+      <p class="gate-subtitle">enter our secret word</p>
+      <form id="login-form" class="gate-form" autocomplete="off">
+        <div class="pw-wrap">
+          <input
+            id="password-input"
+            type="password"
+            placeholder="secret word..."
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            required
+          />
+          <button type="button" id="toggle-pw" class="toggle-pw" aria-label="Show password">
+            <span id="eye-icon">👁</span>
+          </button>
+        </div>
+        <p id="login-error" class="login-error hidden"></p>
+        <button type="submit" id="login-btn" class="cute-primary-btn">
+          open ♡
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Home Screen -->
+  <main id="home-screen" class="screen home-screen hidden">
+    <button id="lock-btn" class="lock-btn" title="Lock" aria-label="Lock">🔒</button>
+
+    <section class="home-cards-band">
+      <nav class="home-cards-grid" aria-label="Main sections">
+        <button class="parchment-card" data-view="letters">
+          <div class="parchment-art" aria-hidden="true">
+            <svg viewBox="0 0 64 48" width="54" height="40" fill="none">
+              <text x="4" y="14" font-size="10" fill="#d97f75">✦</text>
+              <text x="52" y="20" font-size="11" fill="#d97f75">♡</text>
+              <rect x="11" y="11" width="42" height="28" rx="4" fill="#fff7ee" stroke="#c9907d" stroke-width="1.6"/>
+              <path d="M12 13L32 28L52 13" stroke="#c9907d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12 37L24 25M52 37L40 25" stroke="#dfb3a3" stroke-width="1.3" stroke-linecap="round"/>
+              <path d="M32 24.5C30.4 22.3 27 22.7 27 25.3C27 27.6 32 31 32 31C32 31 37 27.6 37 25.3C37 22.7 33.6 22.3 32 24.5Z" fill="#d14c5b"/>
+            </svg>
+          </div>
+          <span class="parchment-title">letters</span>
+          <span id="letters-count-sub" class="parchment-sub">waiting for you</span>
+          <span class="parchment-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <button class="parchment-card" data-view="reasons">
+          <div class="parchment-art" aria-hidden="true">
+            <svg viewBox="0 0 64 48" width="54" height="40" fill="none">
+              <text x="6" y="16" font-size="9" fill="#d99a5b">✦</text>
+              <text x="50" y="14" font-size="9" fill="#d97f75">✦</text>
+              <rect x="23" y="8" width="18" height="5" rx="2" fill="#d9a577" stroke="#9e6d43" stroke-width="1.3"/>
+              <path d="M21 15C17 17 16 21 16 27V36C16 39.5 18.5 42 22 42H42C45.5 42 48 39.5 48 36V27C48 21 47 17 43 15H21Z" fill="#fff8f2" stroke="#c28c7a" stroke-width="1.6"/>
+              <path d="M27 27C25.5 25 22.5 25.4 22.5 27.8C22.5 29.8 27 32.8 27 32.8C27 32.8 31.5 29.8 31.5 27.8C31.5 25.4 28.5 25 27 27Z" fill="#e56b7d"/>
+              <path d="M38 22.5C36.9 21 34.6 21.3 34.6 23.1C34.6 24.6 38 26.8 38 26.8C38 26.8 41.4 24.6 41.4 23.1C41.4 21.3 39.1 21 38 22.5Z" fill="#f29aa7"/>
+              <path d="M35 32.5C34 31.2 32 31.5 32 33C32 34.3 35 36.2 35 36.2C35 36.2 38 34.3 38 33C38 31.5 36 31.2 35 32.5Z" fill="#d14c5b"/>
+            </svg>
+          </div>
+          <span class="parchment-title">1000 favourite things about you</span>
+          <span id="reasons-count-sub" class="parchment-sub">0 / 1000 so far</span>
+          <span class="parchment-arrow" aria-hidden="true">›</span>
+        </button>
+
+        <button class="parchment-card" data-view="wonder">
+          <div class="parchment-art" aria-hidden="true">
+            <svg viewBox="0 0 64 48" width="54" height="40" fill="none">
+              <text x="8" y="16" font-size="9" fill="#d99a5b">✦</text>
+              <text x="48" y="34" font-size="8" fill="#d99a5b">✦</text>
+              <path d="M38 9C32.5 9.5 28.5 14 29 19.5C29.5 24.5 33.8 28.5 39 28.5C41.5 28.5 43.8 27.5 45.5 26C42 26.2 38.8 23.5 38.5 19.8C38.2 16 40.8 12.6 44.5 12C42.8 10 40.5 8.8 38 9Z" fill="#f3c169" stroke="#b98332" stroke-width="1.4" stroke-linejoin="round"/>
+              <path d="M20 38H41C44.5 38 47 35.5 47 32.2C47 29.2 44.8 26.8 41.8 26.5C40.8 22.8 37.4 20 33.3 20C28.4 20 24.5 23.8 24.4 28.6C20.9 29 18 31.8 18 35.3C18 36.8 18.8 38 20 38Z" fill="#fff9f2" stroke="#c28c7a" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M32.5 29C31.5 27.7 29.5 28 29.5 29.6C29.5 31 32.5 33 32.5 33C32.5 33 35.5 31 35.5 29.6C35.5 28 33.5 27.7 32.5 29Z" fill="#e56b7d"/>
+            </svg>
+          </div>
+          <span class="parchment-title">if you ever wonder</span>
+          <span class="parchment-sub">tap when your mind wanders</span>
+          <span class="parchment-arrow" aria-hidden="true">›</span>
+        </button>
+      </nav>
+    </section>
+  </main>
+
+  <!-- Sub-view Overlay -->
+  <section id="subview-screen" class="screen subview-screen hidden">
+    <header class="subview-header">
+      <button id="back-home-btn" class="back-btn">← home</button>
+      <h2 id="subview-title" class="subview-title"></h2>
+      <div id="subview-header-action" class="subview-header-action"></div>
+    </header>
+
+    <div id="subview-content" class="subview-content"></div>
+  </section>
+
+  <!-- Modal / Sheet for Reading or Writing a Letter -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div id="modal-sheet" class="modal-sheet" role="dialog" aria-modal="true">
+      <button id="modal-close" class="modal-close" aria-label="Close">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -319,9 +319,6 @@ function renderLettersListOnly() {
       const card = document.createElement('article');
       card.className = 'envelope-card';
       card.dataset.theme = themeKey;
-      const dateDisplay = letter.dateLabel
-        ? `${letter.dateLabel}${writtenStr ? ' · ' + writtenStr : ''}`
-        : writtenStr;
       card.innerHTML = `
         <div class="envelope-flap"></div>
         <div class="envelope-seal">${t.seal}</div>
@@ -330,10 +327,11 @@ function renderLettersListOnly() {
         <span class="env-deco env-deco-br">${t.envDeco[2]}</span>
         <div class="envelope-top">
           <span class="envelope-theme-tag">${escapeHtml(t.label)}</span>
+          ${letter.dateLabel ? `<span class="envelope-date">${escapeHtml(letter.dateLabel)}</span>` : ''}
         </div>
         <h3 class="envelope-title">${escapeHtml(letter.title)}</h3>
         <p class="envelope-preview">${escapeHtml(letter.body)}</p>
-        ${dateDisplay ? `<div class="envelope-footer"><span class="envelope-date">${escapeHtml(dateDisplay)}</span></div>` : ''}
+        ${writtenStr ? `<div class="envelope-footer"><span class="envelope-date">${escapeHtml(writtenStr)}</span></div>` : ''}
       `;
       card.addEventListener('click', () => openLetterReader(letter));
       list.appendChild(card);

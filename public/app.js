@@ -172,7 +172,7 @@ async function refreshCounts() {
     const lCount = state.letters.length;
     els.lettersCountSub.textContent =
       lCount === 1 ? '1 letter waiting for you' : `${lCount} letters waiting for you`;
-    els.reasonsCountSub.textContent = `${state.reasons.length} / 1000 so far`;
+    els.reasonsCountSub.textContent = `${state.reasons.length} so far`;
   } catch (err) {
     if (err.status === 401) showGate();
   }
@@ -228,7 +228,7 @@ async function openView(view) {
     }
     await renderLetters();
   } else if (view === 'reasons') {
-    els.subviewTitle.textContent = '1000 favourite things';
+    els.subviewTitle.textContent = 'favourite things';
     await renderReasons();
   } else if (view === 'wonder') {
     els.subviewTitle.textContent = 'if you ever wonder';
@@ -555,7 +555,7 @@ function renderReasonsBody() {
 
   const progress = document.createElement('div');
   progress.className = 'reasons-progress';
-  progress.innerHTML = `<span class="reasons-badge">${count} / 1000 favourite things written ♡</span>`;
+  progress.innerHTML = `<span class="reasons-badge">${count} favourite things written ♡</span>`;
   wrapper.appendChild(progress);
 
   if (count > 0) {

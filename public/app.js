@@ -5,13 +5,13 @@ const state = {
   reasonsMode: 'all', // 'all' | 'one'
   reasonsFilter: 'all', // 'all' | 'mine' | 'theirs' | 'favourites'
   oneReasonIndex: 0,
-  oneReasonRandom: false,
+  oneReasonRandom: true,
   oneReasonHistory: [],
+  seenRandomReasonIds: new Set(),
   isComposingOneReason: false,
   letters: [],
   reasons: [],
-  wonders: [],
-  randomReasonIndex: 0
+  wonders: []
 };
 
 const THEMES = {
@@ -503,6 +503,43 @@ async function toggleReasonLike(reason) {
   return res.reason;
 }
 
+function markReasonSeen(index) {
+  const reason = state.reasons[index];
+  if (reason?.id != null) {
+    state.seenRandomReasonIds.add(reason.id);
+  }
+}
+
+function pickNextRandomReasonIndex() {
+  const count = state.reasons.length;
+  if (count <= 1) return 0;
+
+  const current = state.reasons[state.oneReasonIndex];
+  if (current?.id != null) {
+    state.seenRandomReasonIds.add(current.id);
+  }
+
+  let candidates = state.reasons
+    .map((r, i) => ({ r, i }))
+    .filter(({ r }) => !state.seenRandomReasonIds.has(r.id));
+
+  if (candidates.length === 0) {
+    state.seenRandomReasonIds.clear();
+    if (current?.id != null) {
+      state.seenRandomReasonIds.add(current.id);
+    }
+    candidates = state.reasons
+      .map((r, i) => ({ r, i }))
+      .filter(({ i }) => i !== state.oneReasonIndex);
+  }
+
+  const picked = candidates[Math.floor(Math.random() * candidates.length)];
+  if (picked?.r?.id != null) {
+    state.seenRandomReasonIds.add(picked.r.id);
+  }
+  return picked.i;
+}
+
 // 1000 Reasons View (All at Once & One at a Time)
 async function renderReasons() {
   const data = await api('/api/reasons');
@@ -559,12 +596,13 @@ function renderReasonsBody() {
   wrapper.appendChild(progress);
 
   if (count > 0) {
-    if (state.randomReasonIndex >= count) state.randomReasonIndex = 0;
-    const current = state.reasons[state.randomReasonIndex];
+    if (state.oneReasonIndex >= count) state.oneReasonIndex = 0;
+    markReasonSeen(state.oneReasonIndex);
+    const current = state.reasons[state.oneReasonIndex];
     const randomCard = document.createElement('div');
     randomCard.className = 'random-reason-card';
     randomCard.innerHTML = `
-      <div class="random-reason-num">#${current.rank ?? state.randomReasonIndex + 1}</div>
+      <div class="random-reason-num">#${current.rank ?? state.oneReasonIndex + 1}</div>
       <p class="random-reason-text">${escapeHtml(current.text)}</p>
       <button id="next-random-reason" class="soft-btn">pick another ♡</button>
     `;
@@ -732,9 +770,7 @@ function renderReasonsBody() {
   if (nextBtn) {
     nextBtn.addEventListener('click', () => {
       if (state.reasons.length > 1) {
-        let next = Math.floor(Math.random() * state.reasons.length);
-        if (next === state.randomReasonIndex) next = (next + 1) % state.reasons.length;
-        state.randomReasonIndex = next;
+        state.oneReasonIndex = pickNextRandomReasonIndex();
       }
       renderReasonsBody();
     });
@@ -780,6 +816,7 @@ function renderOneReasonAtATime(container) {
   } else if (count === 0) {
     card.innerHTML = `<div class="empty-state">Nothing here yet ♡</div>`;
   } else {
+    markReasonSeen(state.oneReasonIndex);
     const current = state.reasons[state.oneReasonIndex];
     const writtenStr = formatWrittenDate(current.created_at);
     const displayRank = current.rank ?? state.oneReasonIndex + 1;
@@ -884,9 +921,7 @@ function renderOneReasonAtATime(container) {
     state.isComposingOneReason = false;
     if (state.oneReasonRandom && count > 1) {
       state.oneReasonHistory.push(state.oneReasonIndex);
-      let next = Math.floor(Math.random() * count);
-      if (next === state.oneReasonIndex) next = (next + 1) % count;
-      state.oneReasonIndex = next;
+      state.oneReasonIndex = pickNextRandomReasonIndex();
     } else {
       state.oneReasonIndex = (state.oneReasonIndex + 1) % count;
     }

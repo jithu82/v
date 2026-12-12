@@ -3,6 +3,7 @@ const state = {
   currentView: null, // 'letters' | 'reasons' | 'wonder'
   envelopeMode: 'open', // 'open' | 'closed'
   reasonsMode: 'all', // 'all' | 'one'
+  reasonsFilter: 'all', // 'all' | 'mine' | 'theirs' | 'favourites'
   oneReasonIndex: 0,
   oneReasonRandom: false,
   oneReasonHistory: [],
@@ -598,6 +599,25 @@ function renderReasonsBody() {
     wrapper.appendChild(searchWrap);
   }
 
+  const filterBar = document.createElement('div');
+  filterBar.className = 'reason-filter-bar';
+  filterBar.setAttribute('role', 'tablist');
+  filterBar.setAttribute('aria-label', 'Filter favourite things');
+  const otherLabel = state.role === 'writer' ? 'she liked' : 'he liked';
+  const filterOptions = [
+    { key: 'all', label: 'all' },
+    { key: 'mine', label: 'i liked' },
+    { key: 'theirs', label: otherLabel },
+    { key: 'favourites', label: 'favourites ♡' }
+  ];
+  filterBar.innerHTML = filterOptions
+    .map(
+      (opt) =>
+        `<button type="button" class="reason-filter-pill ${state.reasonsFilter === opt.key ? 'active' : ''}" data-rfilter="${opt.key}">${opt.label}</button>`
+    )
+    .join('');
+  wrapper.appendChild(filterBar);
+
   const list = document.createElement('div');
   list.className = 'reasons-list';
   list.id = 'all-reasons-list';
@@ -606,14 +626,36 @@ function renderReasonsBody() {
   container.innerHTML = '';
   container.appendChild(wrapper);
 
-  function renderAllReasonsList(query = '') {
+  let currentQuery = '';
+
+  function matchesReasonFilter(reason) {
+    const w = Boolean(reason.liked_by_writer);
+    const r = Boolean(reason.liked_by_reader);
+    if (state.reasonsFilter === 'mine') {
+      return state.role === 'writer' ? w : r;
+    }
+    if (state.reasonsFilter === 'theirs') {
+      return state.role === 'writer' ? r : w;
+    }
+    if (state.reasonsFilter === 'favourites') {
+      return w && r;
+    }
+    return true;
+  }
+
+  function renderAllReasonsList(query = currentQuery) {
+    currentQuery = query;
     const q = query.trim().toLowerCase();
     list.innerHTML = '';
     const indexed = state.reasons.map((r, i) => ({ reason: r, idx: i }));
-    const filtered = q ? indexed.filter((x) => x.reason.text.toLowerCase().includes(q)) : indexed;
+    const filtered = indexed.filter((x) => {
+      if (!matchesReasonFilter(x.reason)) return false;
+      if (q && !x.reason.text.toLowerCase().includes(q)) return false;
+      return true;
+    });
 
     if (filtered.length === 0) {
-      list.innerHTML = `<div class="empty-state">${q ? 'No matching favourite things found ♡' : 'Nothing here yet ♡'}</div>`;
+      list.innerHTML = `<div class="empty-state">${q || state.reasonsFilter !== 'all' ? 'No matching favourite things found ♡' : 'Nothing here yet ♡'}</div>`;
       return;
     }
 
@@ -649,6 +691,9 @@ function renderReasonsBody() {
           likeBtn.setAttribute('title', nextInfo.label);
           reason.liked_by_writer = updated.liked_by_writer;
           reason.liked_by_reader = updated.liked_by_reader;
+          if (state.reasonsFilter !== 'all') {
+            renderAllReasonsList();
+          }
         }
       });
       if (state.role === 'writer') {
@@ -663,6 +708,16 @@ function renderReasonsBody() {
       list.appendChild(item);
     });
   }
+
+  filterBar.querySelectorAll('.reason-filter-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      state.reasonsFilter = pill.dataset.rfilter;
+      filterBar.querySelectorAll('.reason-filter-pill').forEach((p) => {
+        p.classList.toggle('active', p.dataset.rfilter === state.reasonsFilter);
+      });
+      renderAllReasonsList();
+    });
+  });
 
   renderAllReasonsList('');
 

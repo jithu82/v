@@ -11,6 +11,7 @@ const state = {
   isComposingOneReason: false,
   letters: [],
   reasons: [],
+  reasonsNote: '',
   wonders: []
 };
 
@@ -618,9 +619,12 @@ async function toggleReasonLike(reason) {
   return res.reason;
 }
 
+const DEFAULT_REASONS_PIN_NOTE =
+  "these are just few favourite things these are not the only reasons i love you . you are more than all these reasons . i love everything about you . there are many more things that i love about you but not realised at this point and many more things i will love about you which will unveil as we spent more time together . nee gurinchi complete ga theliyakunda nenu fake things rayanu baby.  As we experience more of life together, this collection will keep growing. I hope that even when we're old, I'll still be adding reasons to this little corner of our world.";
+
 function openReasonsPinNote() {
-  const note =
-    "these are just few favourite things these are not the only reasons i love you . you are more than all these reasons . i love everything about you . there are many more things that i love about you but not realised at this point and many more things i will love about you which will unveil as we spent more time together . nee gurinchi complete ga theliyakunda nenu fake things rayanu baby.  As we experience more of life together, this collection will keep growing. I hope that even when we're old, I'll still be adding reasons to this little corner of our world.";
+  const isWriter = state.role === 'writer';
+  const note = state.reasonsNote || DEFAULT_REASONS_PIN_NOTE;
 
   els.modalSheet.removeAttribute('data-theme');
   els.modalBody.innerHTML = `
@@ -628,8 +632,63 @@ function openReasonsPinNote() {
       <div class="stationery-seal">📌</div>
       <h3 class="stationery-title">a little note</h3>
       <div class="stationery-body">${escapeHtml(note)}</div>
+      ${
+        isWriter
+          ? `<div class="writer-actions">
+               <button id="edit-pin-note-btn" class="soft-btn">edit</button>
+             </div>`
+          : ''
+      }
     </div>
   `;
+
+  if (isWriter) {
+    document.getElementById('edit-pin-note-btn').addEventListener('click', () => {
+      openReasonsPinNoteEditor();
+    });
+  }
+
+  openModal();
+}
+
+function openReasonsPinNoteEditor() {
+  if (state.role !== 'writer') return;
+  const current = state.reasonsNote || DEFAULT_REASONS_PIN_NOTE;
+
+  els.modalSheet.removeAttribute('data-theme');
+  els.modalBody.innerHTML = `
+    <div class="stationery-inner">
+      <div class="stationery-seal">📌</div>
+      <h3 class="stationery-title">edit little note</h3>
+      <form id="edit-pin-note-form" class="compose-form">
+        <label>
+          note
+          <textarea id="pin-note-input" rows="7" required>${escapeHtml(current)}</textarea>
+        </label>
+        <div class="reason-compose-actions">
+          <button type="button" id="cancel-pin-note-btn" class="soft-btn">cancel</button>
+          <button type="submit" class="cute-primary-btn">save changes ♡</button>
+        </div>
+      </form>
+    </div>
+  `;
+
+  document.getElementById('cancel-pin-note-btn').addEventListener('click', () => {
+    openReasonsPinNote();
+  });
+
+  document.getElementById('edit-pin-note-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const content = document.getElementById('pin-note-input').value.trim();
+    if (!content) return;
+    const res = await api('/api/reasons-note', {
+      method: 'PUT',
+      body: JSON.stringify({ content })
+    });
+    state.reasonsNote = res.content || content;
+    openReasonsPinNote();
+  });
+
   openModal();
 }
 
@@ -672,8 +731,12 @@ function pickNextRandomReasonIndex() {
 
 // 1000 Reasons View (All at Once & One at a Time)
 async function renderReasons() {
-  const data = await api('/api/reasons');
+  const [data, noteRes] = await Promise.all([
+    api('/api/reasons'),
+    api('/api/reasons-note').catch(() => ({ content: '' }))
+  ]);
   state.reasons = data.reasons || [];
+  if (noteRes?.content) state.reasonsNote = noteRes.content;
 
   const wrapper = document.createElement('div');
 

@@ -330,10 +330,10 @@ function renderLettersListOnly() {
         <span class="env-deco env-deco-br">${t.envDeco[2]}</span>
         <div class="envelope-top">
           <span class="envelope-theme-tag">${escapeHtml(t.label)}</span>
-          <span class="envelope-date">${escapeHtml(dateDisplay)}</span>
         </div>
         <h3 class="envelope-title">${escapeHtml(letter.title)}</h3>
         <p class="envelope-preview">${escapeHtml(letter.body)}</p>
+        ${dateDisplay ? `<div class="envelope-footer"><span class="envelope-date">${escapeHtml(dateDisplay)}</span></div>` : ''}
       `;
       card.addEventListener('click', () => openLetterReader(letter));
       list.appendChild(card);

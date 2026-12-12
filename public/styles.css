@@ -609,6 +609,15 @@ body {
   text-transform: lowercase;
 }
 
+.envelope-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+  padding-right: 22px;
+  position: relative;
+  z-index: 2;
+}
+
 .envelope-date {
   font-size: 11.5px;
   font-weight: 700;

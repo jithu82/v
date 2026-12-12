@@ -326,7 +326,6 @@ function renderLettersListOnly() {
         <span class="env-deco env-deco-tr">${t.envDeco[1]}</span>
         <span class="env-deco env-deco-br">${t.envDeco[2]}</span>
         <div class="envelope-top">
-          <span class="envelope-theme-tag">${escapeHtml(t.label)}</span>
           ${letter.dateLabel ? `<span class="envelope-date">${escapeHtml(letter.dateLabel)}</span>` : ''}
         </div>
         <h3 class="envelope-title">${escapeHtml(letter.title)}</h3>
@@ -357,9 +356,6 @@ function openLetterReader(letter) {
     <span class="letter-deco letter-deco-br">${t.letterDeco[3]}</span>
     <div class="stationery-inner">
       <div class="stationery-seal">${t.seal}</div>
-      <div style="text-align:center;">
-        <span class="stationery-theme-pill">${escapeHtml(t.label)}</span>
-      </div>
       <div class="stationery-date">${escapeHtml(metaParts.join(' · '))}</div>
       <h3 class="stationery-title">${escapeHtml(letter.title)}</h3>
       <div class="stationery-body">${escapeHtml(letter.body)}</div>

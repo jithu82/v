@@ -592,8 +592,9 @@ body {
 .envelope-top {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
+  min-height: 18px;
   margin-top: 6px;
   margin-bottom: 6px;
   position: relative;

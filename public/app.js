@@ -933,16 +933,11 @@ async function renderWonders() {
       </div>
       ${writtenStr ? `<div class="written-date-meta" style="margin-top:4px;">written ${escapeHtml(writtenStr)}</div>` : ''}
       <div class="wonder-hint">tap to open ♡</div>
-      <div class="wonder-a hidden">${escapeHtml(w.answer)}</div>
     `;
 
     card.addEventListener('click', (e) => {
       if (e.target.closest('.tiny-actions')) return;
-      const ans = card.querySelector('.wonder-a');
-      const hint = card.querySelector('.wonder-hint');
-      const isHidden = ans.classList.contains('hidden');
-      ans.classList.toggle('hidden', !isHidden);
-      hint.classList.toggle('hidden', isHidden);
+      openWonderReader(w);
     });
 
     if (state.role === 'writer') {
@@ -960,6 +955,42 @@ async function renderWonders() {
 
   els.subviewContent.innerHTML = '';
   els.subviewContent.appendChild(list);
+}
+
+function openWonderReader(w) {
+  const isWriter = state.role === 'writer';
+  const writtenStr = formatWrittenDate(w.created_at);
+
+  els.modalSheet.removeAttribute('data-theme');
+  els.modalBody.innerHTML = `
+    <div class="stationery-inner">
+      <div class="stationery-seal">✨</div>
+      ${writtenStr ? `<div class="stationery-date">${escapeHtml(`written ${writtenStr}`)}</div>` : ''}
+      <h3 class="stationery-title">${escapeHtml(w.question)}</h3>
+      <div class="stationery-body">${escapeHtml(w.answer)}</div>
+      ${
+        isWriter
+          ? `<div class="writer-actions">
+               <button id="edit-wonder-btn" class="soft-btn">edit</button>
+               <button id="delete-wonder-btn" class="danger-soft-btn">delete</button>
+             </div>`
+          : ''
+      }
+    </div>
+  `;
+
+  if (isWriter) {
+    document.getElementById('edit-wonder-btn').addEventListener('click', () => {
+      openWonderComposer(w);
+    });
+    document.getElementById('delete-wonder-btn').addEventListener('click', async () => {
+      await api(`/api/wonders/${encodeURIComponent(w.id)}`, { method: 'DELETE' });
+      closeModal();
+      await renderWonders();
+    });
+  }
+
+  openModal();
 }
 
 function openWonderComposer(existing = null) {

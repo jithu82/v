@@ -136,6 +136,40 @@ function formatWrittenDate(iso) {
   });
 }
 
+function parseOpenOnDate(dateLabel) {
+  if (!dateLabel || typeof dateLabel !== 'string') return null;
+  const trimmed = dateLabel.trim();
+  if (!/^\d{4}-\d{2}-\d{2}(T.*)?$/.test(trimmed)) return null;
+  const d = new Date(trimmed);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function isLetterLocked(letter) {
+  const openAt = parseOpenOnDate(letter?.dateLabel);
+  if (openAt) return openAt.getTime() > Date.now();
+  return Boolean(letter?.locked);
+}
+
+function formatOpenOnLabel(dateLabel) {
+  if (!dateLabel || !String(dateLabel).trim()) return '';
+  const d = parseOpenOnDate(dateLabel);
+  if (!d) return String(dateLabel).trim();
+  return d.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit'
+  });
+}
+
+function toDatetimeLocalValue(dateLabel) {
+  const d = parseOpenOnDate(dateLabel);
+  if (!d) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 function showGate() {
   state.role = null;
   state.currentView = null;
@@ -297,27 +331,61 @@ function renderLettersListOnly() {
     const t = THEMES[themeKey];
 
     const writtenStr = formatWrittenDate(letter.createdAt);
+    const locked = isLetterLocked(letter);
+    const openOnDisplay = formatOpenOnLabel(letter.dateLabel);
 
     if (state.envelopeMode === 'closed') {
       const item = document.createElement('article');
-      item.className = 'closed-envelope-item';
+      item.className = `closed-envelope-item${locked ? ' locked' : ''}`;
       item.innerHTML = `
-        <div class="closed-envelope-card" data-theme="${themeKey}">
+        <div class="closed-envelope-card${locked ? ' locked' : ''}" data-theme="${themeKey}">
           <div class="closed-env-seams"></div>
           <div class="closed-env-flap"></div>
           <div class="closed-env-seal">${t.seal}</div>
           <span class="env-deco env-deco-tl">${t.envDeco[0]}</span>
           <span class="env-deco env-deco-tr">${t.envDeco[1]}</span>
           <span class="env-deco env-deco-br">${t.envDeco[2]}</span>
+          ${
+            locked
+              ? `<div class="letter-chain-overlay" data-theme="${themeKey}">
+                   <div class="letter-chain-band band-a"></div>
+                   <div class="letter-chain-band band-b"></div>
+                   <div class="letter-chain-badge">
+                     <span class="chain-lock-icon">🔒</span>
+                     <span class="chain-lock-time">${escapeHtml(openOnDisplay)}</span>
+                   </div>
+                 </div>`
+              : ''
+          }
+          ${
+            locked && state.role === 'writer'
+              ? `<button type="button" class="locked-edit-btn" aria-label="Edit locked letter" title="Edit">✎</button>`
+              : ''
+          }
         </div>
         <h3 class="closed-env-title">${escapeHtml(letter.title)}</h3>
         ${writtenStr ? `<div class="written-date-meta">${escapeHtml(writtenStr)}</div>` : ''}
       `;
-      item.addEventListener('click', () => openLetterReader(letter));
+      if (locked && state.role === 'writer') {
+        item.querySelector('.locked-edit-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          openLetterComposer(letter);
+        });
+      }
+      item.addEventListener('click', () => {
+        if (isLetterLocked(letter)) {
+          const cardEl = item.querySelector('.closed-envelope-card');
+          cardEl.classList.remove('shake-locked');
+          void cardEl.offsetWidth;
+          cardEl.classList.add('shake-locked');
+          return;
+        }
+        openLetterReader(letter);
+      });
       list.appendChild(item);
     } else {
       const card = document.createElement('article');
-      card.className = 'envelope-card';
+      card.className = `envelope-card${locked ? ' locked' : ''}`;
       card.dataset.theme = themeKey;
       card.innerHTML = `
         <div class="envelope-flap"></div>
@@ -326,13 +394,44 @@ function renderLettersListOnly() {
         <span class="env-deco env-deco-tr">${t.envDeco[1]}</span>
         <span class="env-deco env-deco-br">${t.envDeco[2]}</span>
         <div class="envelope-top">
-          ${letter.dateLabel ? `<span class="envelope-date">${escapeHtml(letter.dateLabel)}</span>` : ''}
+          ${openOnDisplay ? `<span class="envelope-date">${escapeHtml(openOnDisplay)}</span>` : ''}
         </div>
         <h3 class="envelope-title">${escapeHtml(letter.title)}</h3>
-        <p class="envelope-preview">${escapeHtml(letter.body)}</p>
+        ${
+          locked
+            ? `<p class="envelope-preview envelope-preview-locked">sealed until ${escapeHtml(openOnDisplay)} ♡</p>
+               <div class="letter-chain-overlay" data-theme="${themeKey}">
+                 <div class="letter-chain-band band-a"></div>
+                 <div class="letter-chain-band band-b"></div>
+                 <div class="letter-chain-badge">
+                   <span class="chain-lock-icon">🔒</span>
+                   <span class="chain-lock-time">opens ${escapeHtml(openOnDisplay)}</span>
+                 </div>
+               </div>`
+            : `<p class="envelope-preview">${escapeHtml(letter.body)}</p>`
+        }
+        ${
+          locked && state.role === 'writer'
+            ? `<button type="button" class="locked-edit-btn" aria-label="Edit locked letter" title="Edit">✎</button>`
+            : ''
+        }
         ${writtenStr ? `<div class="envelope-footer"><span class="envelope-date">${escapeHtml(writtenStr)}</span></div>` : ''}
       `;
-      card.addEventListener('click', () => openLetterReader(letter));
+      if (locked && state.role === 'writer') {
+        card.querySelector('.locked-edit-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          openLetterComposer(letter);
+        });
+      }
+      card.addEventListener('click', () => {
+        if (isLetterLocked(letter)) {
+          card.classList.remove('shake-locked');
+          void card.offsetWidth;
+          card.classList.add('shake-locked');
+          return;
+        }
+        openLetterReader(letter);
+      });
       list.appendChild(card);
     }
   }
@@ -342,11 +441,13 @@ function renderLettersListOnly() {
 }
 
 function openLetterReader(letter) {
+  if (isLetterLocked(letter)) return;
   const isWriter = state.role === 'writer';
   const themeKey = THEMES[letter.theme] ? letter.theme : 'couples';
   const t = THEMES[themeKey];
   const writtenStr = formatWrittenDate(letter.createdAt);
-  const metaParts = [letter.dateLabel, writtenStr ? `written ${writtenStr}` : ''].filter(Boolean);
+  const openOnDisplay = formatOpenOnLabel(letter.dateLabel);
+  const metaParts = [openOnDisplay ? `open on ${openOnDisplay}` : '', writtenStr ? `written ${writtenStr}` : ''].filter(Boolean);
 
   els.modalSheet.dataset.theme = themeKey;
   els.modalBody.innerHTML = `
@@ -414,7 +515,13 @@ function openLetterComposer(existing = null) {
         <span class="stationery-theme-pill" id="compose-theme-pill">${escapeHtml(t.label)}</span>
       </div>
       <form id="compose-letter-form">
-        <input id="letter-date-input" class="stationery-date-input" type="text" placeholder="date / little note (e.g. a rainy Tuesday)" value="${escapeHtml(existing?.dateLabel || '')}" />
+        <div class="open-on-field">
+          <label class="open-on-label" for="letter-date-input">open on (optional)</label>
+          <div class="open-on-input-row">
+            <input id="letter-date-input" class="stationery-date-input" type="datetime-local" value="${escapeHtml(toDatetimeLocalValue(existing?.dateLabel))}" />
+            <button type="button" id="clear-letter-date-btn" class="soft-btn open-on-clear-btn">clear</button>
+          </div>
+        </div>
         <input id="letter-title-input" class="stationery-title-input" type="text" placeholder="letter title..." value="${escapeHtml(existing?.title || '')}" required />
         <textarea id="letter-body-input" class="stationery-body stationery-body-input" placeholder="write your letter from the heart..." required>${escapeHtml(existing?.body || '')}</textarea>
         <div class="writer-actions" style="justify-content:center; border-top:none; margin-top:14px; padding-top:0;">
@@ -440,11 +547,17 @@ function openLetterComposer(existing = null) {
     });
   });
 
+  document.getElementById('clear-letter-date-btn').addEventListener('click', () => {
+    document.getElementById('letter-date-input').value = '';
+  });
+
   document.getElementById('compose-letter-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const rawOpenOn = document.getElementById('letter-date-input').value.trim();
+    const dateLabel = rawOpenOn ? new Date(rawOpenOn).toISOString() : '';
     const payload = {
       title: document.getElementById('letter-title-input').value,
-      dateLabel: document.getElementById('letter-date-input').value,
+      dateLabel,
       theme: selectedTheme,
       body: document.getElementById('letter-body-input').value
     };

@@ -1614,20 +1614,48 @@ body {
   transform: scale(1.04);
 }
 
+.open-on-field {
+  margin-bottom: 8px;
+}
+
+.open-on-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: lowercase;
+  letter-spacing: 0.4px;
+  opacity: 0.72;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.open-on-input-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
 .stationery-date-input {
-  width: 100%;
-  background: transparent;
-  border: none;
-  border-bottom: 1px dashed rgba(180, 130, 110, 0.3);
-  padding: 4px 8px;
+  flex: 1;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.28);
+  border: 1px dashed rgba(180, 130, 110, 0.4);
+  border-radius: 10px;
+  padding: 6px 10px;
   text-align: center;
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 700;
   color: inherit;
-  opacity: 0.85;
+  opacity: 0.9;
   outline: none;
-  margin-bottom: 6px;
+}
+
+.open-on-clear-btn {
+  padding: 6px 10px;
+  font-size: 11.5px;
+  flex-shrink: 0;
 }
 
 .stationery-title-input {
@@ -1719,6 +1747,170 @@ body {
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
+}
+
+@keyframes shakeLocked {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px) rotate(-0.8deg); }
+  45% { transform: translateX(5px) rotate(0.8deg); }
+  70% { transform: translateX(-3px); }
+}
+
+.shake-locked {
+  animation: shakeLocked 0.36s ease;
+}
+
+.envelope-card.locked,
+.closed-envelope-card.locked {
+  cursor: not-allowed;
+}
+
+.envelope-preview-locked {
+  filter: blur(2.5px);
+  opacity: 0.55;
+  user-select: none;
+}
+
+.letter-chain-overlay {
+  --chain-color: #b67a6b;
+  --chain-badge-bg: rgba(255, 248, 242, 0.94);
+  --chain-badge-text: #4c2d27;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(24, 15, 12, 0.18);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.letter-chain-band {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  height: 14px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--chain-color) 0 12px,
+    transparent 12px 16px,
+    rgba(255, 255, 255, 0.55) 16px 20px,
+    transparent 20px 24px
+  );
+  border-top: 2px solid var(--chain-color);
+  border-bottom: 2px solid var(--chain-color);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.26);
+  opacity: 0.92;
+}
+
+.letter-chain-band.band-a {
+  transform: rotate(-14deg);
+}
+
+.letter-chain-band.band-b {
+  transform: rotate(14deg);
+}
+
+.letter-chain-badge {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--chain-badge-bg);
+  color: var(--chain-badge-text);
+  border: 1.8px solid var(--chain-color);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+  font-size: 11.5px;
+  font-weight: 800;
+  max-width: calc(100% - 20px);
+  text-align: center;
+}
+
+.closed-envelope-card .letter-chain-badge {
+  padding: 4px 8px;
+  font-size: 10px;
+  gap: 4px;
+}
+
+.chain-lock-time {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.locked-edit-btn {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 6;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(34, 24, 20, 0.58);
+  color: #fff;
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.letter-chain-overlay[data-theme="minecraft"] {
+  --chain-color: #79c05a;
+  --chain-badge-bg: rgba(39, 31, 24, 0.95);
+  --chain-badge-text: #eefbe6;
+}
+.letter-chain-overlay[data-theme="movies"] {
+  --chain-color: #e6b85c;
+  --chain-badge-bg: rgba(34, 24, 20, 0.94);
+  --chain-badge-text: #fff3d6;
+}
+.letter-chain-overlay[data-theme="music"] {
+  --chain-color: #9e7bff;
+  --chain-badge-bg: rgba(30, 22, 46, 0.94);
+  --chain-badge-text: #efe9ff;
+}
+.letter-chain-overlay[data-theme="medical_students"] {
+  --chain-color: #5ca6d8;
+  --chain-badge-bg: rgba(242, 249, 255, 0.95);
+  --chain-badge-text: #1c4463;
+}
+.letter-chain-overlay[data-theme="couples"] {
+  --chain-color: #d97f75;
+  --chain-badge-bg: rgba(255, 248, 242, 0.95);
+  --chain-badge-text: #662e29;
+}
+.letter-chain-overlay[data-theme="girl_energy"] {
+  --chain-color: #ec6ba9;
+  --chain-badge-bg: rgba(255, 240, 248, 0.95);
+  --chain-badge-text: #8c2358;
+}
+.letter-chain-overlay[data-theme="living_together"] {
+  --chain-color: #b88256;
+  --chain-badge-bg: rgba(252, 245, 236, 0.95);
+  --chain-badge-text: #5a3a20;
+}
+.letter-chain-overlay[data-theme="marriage"] {
+  --chain-color: #c49e52;
+  --chain-badge-bg: rgba(255, 252, 243, 0.96);
+  --chain-badge-text: #634d1d;
+}
+.letter-chain-overlay[data-theme="family_with_kids"] {
+  --chain-color: #6ab0ea;
+  --chain-badge-bg: rgba(248, 252, 255, 0.95);
+  --chain-badge-text: #2a4866;
+}
+.letter-chain-overlay[data-theme="intimacy"] {
+  --chain-color: #c95677;
+  --chain-badge-bg: rgba(46, 15, 26, 0.95);
+  --chain-badge-text: #ffdce6;
 }
 
 @media (max-width: 390px), (max-height: 680px) {

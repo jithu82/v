@@ -383,6 +383,26 @@ body {
   box-shadow: 0 4px 12px rgba(209, 83, 99, 0.28);
 }
 
+.pin-note-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-warm);
+  background: rgba(209, 83, 99, 0.1);
+  color: var(--ribbon-dark);
+  font-size: 16px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.15s ease;
+}
+
+.pin-note-btn:active {
+  transform: scale(0.94);
+}
+
 .subview-content {
   flex: 1;
   min-height: 0;

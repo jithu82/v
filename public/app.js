@@ -263,6 +263,14 @@ async function openView(view) {
     await renderLetters();
   } else if (view === 'reasons') {
     els.subviewTitle.textContent = 'favourite things';
+    const pinBtn = document.createElement('button');
+    pinBtn.type = 'button';
+    pinBtn.className = 'pin-note-btn';
+    pinBtn.setAttribute('aria-label', 'Pinned note');
+    pinBtn.setAttribute('title', 'Pinned note');
+    pinBtn.textContent = '📌';
+    pinBtn.addEventListener('click', () => openReasonsPinNote());
+    els.subviewHeaderAction.appendChild(pinBtn);
     await renderReasons();
   } else if (view === 'wonder') {
     els.subviewTitle.textContent = 'if you ever wonder';
@@ -608,6 +616,21 @@ async function toggleReasonLike(reason) {
     if (idx !== -1) state.reasons[idx] = res.reason;
   }
   return res.reason;
+}
+
+function openReasonsPinNote() {
+  const note =
+    "these are just few favourite things these are not the only reasons i love you . you are more than all these reasons . i love everything about you . there are many more things that i love about you but not realised at this point and many more things i will love about you which will unveil as we spent more time together . nee gurinchi complete ga theliyakunda nenu fake things rayanu baby.  As we experience more of life together, this collection will keep growing. I hope that even when we're old, I'll still be adding reasons to this little corner of our world.";
+
+  els.modalSheet.removeAttribute('data-theme');
+  els.modalBody.innerHTML = `
+    <div class="stationery-inner">
+      <div class="stationery-seal">📌</div>
+      <h3 class="stationery-title">a little note</h3>
+      <div class="stationery-body">${escapeHtml(note)}</div>
+    </div>
+  `;
+  openModal();
 }
 
 function markReasonSeen(index) {
